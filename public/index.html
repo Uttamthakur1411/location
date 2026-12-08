@@ -1,0 +1,188 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <meta name="theme-color" content="#f6f7f3">
+    <meta name="description" content="Set your location with GPS or choose your state, city, and area manually.">
+    <title>Choose your location</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=DM+Sans:wght@400;500;600;700&family=Manrope:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    <link rel="stylesheet" href="/styles.css">
+    <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js" defer></script>
+    <script src="/app.js" defer></script>
+  </head>
+  <body>
+    <main class="page-shell">
+      <header class="topbar">
+        <a class="brand" href="/" aria-label="Location Finder home">
+          <span class="brand-mark" aria-hidden="true">⌖</span>
+          <span>locally<span class="brand-dot">.</span></span>
+        </a>
+        <span class="topbar-note"><span class="online-dot"></span> INDIA MARKETPLACE</span>
+      </header>
+
+      <section class="hero" aria-labelledby="page-title">
+        <div class="hero-copy">
+          <span class="eyebrow"><span class="eyebrow-line"></span> NEARBY, MADE SIMPLE</span>
+          <h1 id="page-title">Explore what's nearby.</h1>
+          <p>Set your location to discover nearby listings. Use GPS or select an area on the map.</p>
+        </div>
+        <div class="hero-art" aria-hidden="true">
+          <div class="art-orbit orbit-one"></div>
+          <div class="art-orbit orbit-two"></div>
+          <div class="art-map-lines"></div>
+          <div class="art-pin"><span></span></div>
+          <div class="art-label"><span class="online-dot"></span> RIGHT WHERE YOU ARE</div>
+        </div>
+      </section>
+
+      <section class="location-card" aria-label="Location options">
+        <div class="card-heading">
+          <div>
+            <span class="section-kicker">YOUR LOCATION</span>
+            <h2>Choose your location</h2>
+          </div>
+          <span class="privacy-note"><span aria-hidden="true">◈</span> Location is not stored</span>
+        </div>
+
+        <div class="gps-panel">
+          <div class="gps-icon" aria-hidden="true">
+            <svg viewBox="0 0 24 24" fill="none">
+              <circle cx="12" cy="12" r="7.5"></circle>
+              <circle cx="12" cy="12" r="2.5"></circle>
+              <path d="M12 2v3M12 19v3M2 12h3M19 12h3"></path>
+            </svg>
+          </div>
+          <div class="gps-copy">
+            <h3>Use my current location</h3>
+            <p>Find your state, city, and nearby area with GPS.</p>
+          </div>
+          <button class="button button-dark" id="locate-button" type="button">
+            <span>⌖</span> Use current location
+          </button>
+        </div>
+
+        <div class="divider"><span>OR CHOOSE MANUALLY</span></div>
+
+        <form id="manual-form" class="manual-form">
+          <div class="field-grid">
+            <label class="field">
+              <span class="field-label">STATE / UNION TERRITORY</span>
+              <span class="select-wrap">
+                <select id="state-select" name="state" required>
+                  <option value="">Select a state</option>
+                </select>
+                <span class="select-chevron" aria-hidden="true">⌄</span>
+              </span>
+            </label>
+            <label class="field">
+              <span class="field-label">CITY</span>
+              <span class="select-wrap">
+                <select id="city-select" name="city" required disabled>
+                  <option value="">Select a state first</option>
+                </select>
+                <span class="select-chevron" aria-hidden="true">⌄</span>
+              </span>
+            </label>
+          </div>
+
+          <label class="field locality-field">
+            <span class="field-label">AREA / LOCALITY <span class="optional">(optional)</span></span>
+            <span class="input-wrap">
+              <span class="search-icon" aria-hidden="true">⌕</span>
+              <input id="locality-input" name="locality" type="search" autocomplete="off" placeholder="e.g. Indiranagar, Bandra West..." disabled>
+              <span class="input-hint" aria-hidden="true">⌕</span>
+            </span>
+            <span class="field-help">Choose a suggestion or enter your area manually.</span>
+            <div id="locality-suggestions" class="suggestions" role="listbox" aria-label="Locality suggestions" hidden></div>
+          </label>
+
+          <section id="map-section" class="map-section" aria-label="Choose a location on the map" hidden>
+            <div class="map-heading">
+              <div>
+                <span class="field-label">PINPOINT YOUR LOCATION</span>
+                <p>Drag the pin or click the map to adjust your location.</p>
+              </div>
+              <span class="map-marker-icon" aria-hidden="true">⌖</span>
+            </div>
+            <div id="location-map" class="location-map" role="application" aria-label="Interactive map"></div>
+            <div class="map-legend" aria-label="Map legend">
+              <span><i class="legend-dot selected"></i> Selected pin</span>
+              <span><i class="legend-dot shops"></i> Shops</span>
+              <span><i class="legend-dot food"></i> Food</span>
+              <span><i class="legend-dot health"></i> Health</span>
+              <span><i class="legend-dot services"></i> Services</span>
+            </div>
+            <p id="map-address" class="map-address" role="status" aria-live="polite"></p>
+            <div class="nearby-panel">
+              <div class="nearby-toolbar">
+                <div>
+                  <span class="field-label">AROUND THIS PIN</span>
+                  <h3>Nearby places</h3>
+                </div>
+                <label class="radius-control">
+                  <span>Within</span>
+                  <select id="nearby-radius" aria-label="Nearby search radius">
+                    <option value="1000">1 km</option>
+                    <option value="2000" selected>2 km</option>
+                    <option value="5000">5 km</option>
+                  </select>
+                </label>
+              </div>
+              <div class="category-filters" role="group" aria-label="Filter nearby places">
+                <button class="category-filter is-active" type="button" data-category="all" aria-pressed="true">All</button>
+                <button class="category-filter" type="button" data-category="shops" aria-pressed="false">Shops</button>
+                <button class="category-filter" type="button" data-category="food" aria-pressed="false">Food &amp; drink</button>
+                <button class="category-filter" type="button" data-category="health" aria-pressed="false">Health</button>
+                <button class="category-filter" type="button" data-category="services" aria-pressed="false">Services</button>
+              </div>
+              <p id="nearby-status" class="nearby-status" role="status" aria-live="polite">Nearby places will appear here.</p>
+              <div id="nearby-list" class="nearby-list" aria-label="Nearby places"></div>
+            </div>
+          </section>
+
+          <div class="form-footer">
+            <p id="status-message" class="status-message" role="status" aria-live="polite"></p>
+            <button class="button button-accent" id="save-button" type="submit" disabled>
+              Set location <span aria-hidden="true">→</span>
+            </button>
+          </div>
+        </form>
+
+        <section id="location-result" class="result-panel" aria-live="polite" hidden>
+          <span class="result-icon" aria-hidden="true">✓</span>
+          <div>
+            <span class="section-kicker">LOCATION SELECTED</span>
+            <h3 id="result-title"></h3>
+            <p id="result-address"></p>
+          </div>
+          <button id="edit-location" class="edit-button" type="button">Edit</button>
+        </section>
+      </section>
+
+      <footer class="page-footer">
+        <span>Find the right place to start.</span>
+        <span>MAP &amp; PLACE DATA BY OPENSTREETMAP</span>
+      </footer>
+    </main>
+
+    <dialog id="welcome-dialog" class="welcome-dialog" aria-labelledby="dialog-title">
+      <div class="dialog-art" aria-hidden="true">
+        <span class="dialog-ring ring-large"></span>
+        <span class="dialog-ring ring-small"></span>
+        <span class="dialog-pin"><span></span></span>
+      </div>
+      <span class="section-kicker">WELCOME TO LOCALLY</span>
+      <h2 id="dialog-title">Where are you located?</h2>
+      <p>Find what's around you. GPS is only accessed with your permission; address lookup is powered by OpenStreetMap.</p>
+      <button class="button button-accent dialog-action" id="dialog-locate" type="button">
+        <span>⌖</span> Use my current location
+      </button>
+      <button class="dialog-skip" id="dialog-skip" type="button">Choose a location manually</button>
+      <span class="dialog-privacy"><span aria-hidden="true">◈</span> Your location is not stored on our server</span>
+    </dialog>
+  </body>
+</html>

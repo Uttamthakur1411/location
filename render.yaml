@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: location-finder
+    runtime: node
+    plan: free
+    region: singapore
+    rootDir: OneDrive/Desktop/Location
+    buildCommand: npm install
+    startCommand: npm start
+    healthCheckPath: /
